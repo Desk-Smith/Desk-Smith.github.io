@@ -2,11 +2,12 @@ const fs = require("fs");
 const path = require("path");
 // marked is ESM-only; require() loads it on Node 20.19+ / 22.12+
 const { marked } = require("marked");
+const { processHeadings } = require("./headings");
 
 // Split a source file into its front matter (key: value lines between ---) and body
 function parseFile(file) {
     // drop a UTF-8 BOM (some Windows editors add one), normalize line endings
-    const text = fs.readFileSync(file, "utf-8").replace(/^﻿/, "").replace(/\r\n/g, "\n");
+    const text = fs.readFileSync(file, "utf-8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
     const match = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
     if (!match) {
         throw new Error(`Missing front matter: ${file}`);
@@ -49,20 +50,31 @@ function loadPosts(dir) {
             const parsed = parseFile(path.join(dir, name));
             const meta = parsed.meta;
             const body = ext === ".md" ? marked.parse(parsed.body) : parsed.body;
+            // ids and "#" links on h2/h3, plus the list for the table of contents
+            const sections = processHeadings(body);
+            // "lang:" in the front matter, e.g. zh-CN; posts without it are English
+            const lang = meta.lang || "en";
+            if (!/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(lang)) {
+                throw new Error(`${name}: "lang: ${lang}" is not a language code (examples: en, zh-CN, zh-TW, ja)`);
+            }
             return {
                 slug,
                 title: meta.title || "Untitled",
                 date: meta.date || "2026-01-01",
                 tags: meta.tags ? meta.tags.split(",").map((t) => t.trim()) : [],
+                lang,
                 // HTML text for the index card: "summary:" in the front matter (plain
                 // text, so escaped here) wins over the post's first paragraph
                 summary: meta.summary
                     ? meta.summary.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
                     : firstParagraph(body),
-                body,
+                body: sections.html,
+                headings: sections.headings,
             };
         })
-        .sort((a, b) => b.date.localeCompare(a.date));
+        // newest first; same-day posts by slug, so the order (and previous/next) doesn't
+        // depend on how the OS happens to list files (Windows and Linux differ)
+        .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 
 // Read all pages under dir (recursively); `file` is the output path, e.g. "fun/index.html"

@@ -38,8 +38,10 @@ for (const p of pages) {
 }
 
 write("blog/index.html", (root) => blogIndexPage(posts, root));
-for (const post of posts) {
-    write(`blog/${post.slug}.html`, (root) => postPage(post, root));
-}
+// posts are newest first: the previous (older) post comes after, the next (newer) before
+posts.forEach((post, i) => {
+    const neighbors = { prev: posts[i + 1], next: posts[i - 1] };
+    write(`blog/${post.slug}.html`, (root) => postPage(post, root, neighbors));
+});
 
 console.log(`Build completed: ${posts.length} posts.`);

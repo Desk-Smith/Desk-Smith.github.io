@@ -1,3 +1,5 @@
+const { tocHtml } = require("./headings");
+
 function escapeHtml(text) {
     return text
         .replace(/&/g, "&amp;")
@@ -14,10 +16,16 @@ const NAV = [
     { id: "about", label: "About Me", href: "about.html" },
 ];
 
+// lang="xx" attribute, only where it differs from the language around it
+function langAttr(lang, around = "en") {
+    return lang && lang !== around ? ` lang="${lang}"` : "";
+}
+
 // Shared page shell.
 // root: relative path from the current page back to the site root ("", "../", ...)
 // nav:  id of the NAV item to mark as the current page
-function layout({ title, root, nav, content }) {
+// lang: language of the page content (a post can set it); header and footer stay English
+function layout({ title, root, nav, content, lang = "en" }) {
     const fullTitle = title ? `${title} - Desk Smith` : "Desk Smith";
     const navItems = NAV.map((item) => {
         const current = item.id === nav ? ' aria-current="page"' : "";
@@ -26,7 +34,7 @@ function layout({ title, root, nav, content }) {
     }).join("\n            ");
 
     return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${lang}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -48,7 +56,7 @@ function layout({ title, root, nav, content }) {
     </script>
 </head>
 <body>
-    <header class="nav-layout">
+    <header class="nav-layout"${langAttr("en", lang)}>
         <aside class="nav-sidebar"></aside>
         <nav class="navbar">
           <strong><a href="${root}index.html" id="site-header">Desk Smith</a></strong>
@@ -82,7 +90,7 @@ ${content}
     <aside class="sidebar"></aside>
     </div>
 
-    <footer>
+    <footer${langAttr("en", lang)}>
     <p><a href="mailto:mr.shuhaoxie@gmail.com">Contact me through mail</a></p>
     <p><a href="https://github.com/Desk-Smith" target="_blank" rel="noopener">Follow me on GitHub</a></p>
     <p>© <span id="current-year">2026</span> Desk Smith</p>
@@ -98,19 +106,41 @@ function page(p, root) {
     return layout({ title: p.title, root, nav: p.nav, content: p.body });
 }
 
-// A single blog post
-function postPage(post, root) {
+// Previous (older) / next (newer) post links, just above the footer. Either may be
+// missing at the ends of the list; the next link stays in the right column regardless.
+function postNav({ prev, next }, pageLang) {
+    if (!prev && !next) return "";
+    const link = (post, rel, label) => `
+    <a class="card post-nav-link post-nav-${rel}" href="${post.slug}.html" rel="${rel}">
+        <span class="post-nav-label">${label}</span>
+        <span class="post-nav-title"${langAttr(post.lang)}>${escapeHtml(post.title)}</span>
+    </a>`;
+    return `
+<nav class="post-nav" aria-label="More posts"${langAttr("en", pageLang)}>${prev ? link(prev, "prev", '<span aria-hidden="true">←</span> Previous') : ""}${next ? link(next, "next", 'Next <span aria-hidden="true">→</span>') : ""}
+</nav>`;
+}
+
+// A single blog post. The table of contents comes before the body in the HTML (so it
+// sits above it on narrow screens); on wide screens CSS moves it to a column beside it.
+function postPage(post, root, neighbors = {}) {
+    const toc = tocHtml(post.headings || [], post.lang);
+    const tags = post.tags.length ? " · " + post.tags.map(escapeHtml).join(" / ") : "";
     return layout({
         title: post.title,
         root,
         nav: "blog",
-        content: `<article>
-    <h1>${escapeHtml(post.title)}</h1>
-    <p class="meta"><time>${post.date}</time> · ${post.tags.map(escapeHtml).join(" / ")}</p>
+        lang: post.lang,
+        content: `<article class="post">
+    <header class="post-header">
+        <h1>${escapeHtml(post.title)}</h1>
+        <p class="meta"><time datetime="${post.date}">${post.date}</time>${tags}</p>
+    </header>
+    <div class="post-layout${toc ? " has-toc" : ""}">${toc}
     <div class="post-body">
 ${post.body}
     </div>
-</article>`,
+    </div>
+</article>${postNav(neighbors, post.lang)}`,
     });
 }
 
@@ -120,7 +150,7 @@ function blogIndexPage(posts, root) {
     // the whole card, so screen readers hear just the title as the link name.
     const items = posts
         .map((post) => `
-    <li class="card post-card">
+    <li class="card post-card"${langAttr(post.lang)}>
         <h2 class="post-card-title"><a href="${post.slug}.html">${escapeHtml(post.title)}</a></h2>
         <p class="meta"><time datetime="${post.date}">${post.date}</time>${post.tags.length ? " · " + post.tags.map(escapeHtml).join(" / ") : ""}</p>${post.summary ? `
         <p class="post-card-summary">${post.summary}</p>` : ""}
