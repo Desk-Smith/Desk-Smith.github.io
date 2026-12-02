@@ -69,8 +69,9 @@ html {
   --color-bg: #F4F7F2;
   --color-text: #20242B;
   --color-muted: #89949F;
-  --color-primary: #5B8DEF;
+  --color-primary: #2E48B7;
   --color-accent: #FF7EB6;
+  --color-surface: #FFFFFF;
 
   --font-header: "Libre-Baskerville", serif;
   --font-nav: "Inter", sans-serif;
@@ -96,6 +97,7 @@ html {
   --color-muted: #8995A3;
   --color-primary: #8AB4FF;
   --color-accent: #FF8CC4;
+  --color-surface: #1A1F28;
 }
 
 
@@ -225,7 +227,7 @@ h2 {
 
 .cards { display: flex; flex-wrap: wrap; gap: 1.25rem; }
 .card {
-    background: white;
+    background: var(--color-surface);
     flex: 1 1 12.5rem;
     padding: 1rem;
     border: 1px solid rgb(0 0 0 / 0.06);
