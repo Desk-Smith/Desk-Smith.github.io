@@ -2,8 +2,25 @@
   box-sizing: border-box;
 }
 
-html {
-    scrollbar-gutter: stable;
+/* No reserved scrollbar gutter: the header band and backgrounds run edge to edge.
+   To keep the column from shifting between pages with and without a scrollbar,
+   the left spacer is sized from 100vw (which includes the scrollbar) instead of
+   sharing the free space with the right one: the left edge of the column is then
+   the same on every page, and only the right spacer absorbs the scrollbar width. */
+:root {
+    --column: 60rem;
+    /* Minimum side margin: 3rem on desktop, down to 1rem on phones. */
+    --gutter: clamp(1rem, 4vw, 3rem);
+}
+
+.nav-sidebar,
+.sidebar {
+    flex: 1 0 var(--gutter);
+}
+
+.nav-sidebar:first-child,
+.sidebar:first-child {
+    flex: 0 0 max(var(--gutter), (100vw - var(--column)) / 2);
 }
 
 /* fonts */
@@ -42,23 +59,24 @@ html {
     font-style: normal;
 }
 
+/* Gelasio: metric-compatible with Georgia, so the Georgia fallback causes no layout shift */
 @font-face {
-    font-family: "Source Serif 4";
-    src: url("../fonts/source-serif-4-v14-latin-regular.woff2") format("woff2");
+    font-family: "Gelasio";
+    src: url("../fonts/gelasio-v14-latin-regular.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
 }
 
 @font-face {
-    font-family: "Source Serif 4";
-    src: url("../fonts/source-serif-4-v14-latin-italic.woff2") format("woff2");
+    font-family: "Gelasio";
+    src: url("../fonts/gelasio-v14-latin-italic.woff2") format("woff2");
     font-weight: 400;
     font-style: italic;
 }
 
 @font-face {
-    font-family: "Source Serif 4";
-    src: url("../fonts/source-serif-4-v14-latin-700.woff2") format("woff2");
+    font-family: "Gelasio";
+    src: url("../fonts/gelasio-v14-latin-700.woff2") format("woff2");
     font-weight: 700;
     font-style: normal;
 }
@@ -77,7 +95,8 @@ html {
   --font-nav: "Inter", sans-serif;
 
   --font-body:
-        "Source Serif 4",         
+        "Gelasio",
+        Georgia,
         -apple-system,
         BlinkMacSystemFont,
         "Segoe UI",
@@ -87,18 +106,18 @@ html {
         "Microsoft YaHei",
         "Noto Sans SC",
         sans-serif;
-  --radius: 10px;
-  --shadow: 0 2px 8px rgb(0 0 0 / 0.08);
   --text-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
 }
 
 :root.dark {
-  --color-bg: #11151C;
+  --color-bg: #101112;
   --color-text: #E9EDF2;
   --color-muted: #8995A3;
-  --color-primary: #8AB4FF;
+  /* Same hue as the light primary (#2E48B7), lighter step: 5:1 on the background,
+     and white header text on it still meets 3:1 for large text. */
+  --color-primary: #597CF0;
   --color-accent: #FF8CC4;
-  --color-surface: #1A1F28;
+  --color-surface: #1A1B1E;
 }
 
 
@@ -140,13 +159,20 @@ img {
 }
 
 .sidebar {
-    flex: 1 1 3rem;
     background: var(--color-bg);
 }
 
+/* Shrinks below 60rem on narrow screens; min-width: 0 lets long words,
+   images and code blocks shrink with it instead of pushing it wider. */
 .content {
-    flex: 0 0 60rem;
+    flex: 0 1 var(--column);
+    min-width: 0;
+    overflow-wrap: break-word;
     background: var(--color-bg);
+}
+
+.content pre {
+    overflow-x: auto;
 }
 /* header */
 
@@ -159,19 +185,17 @@ img {
 }
 
 /* Halftone dots in the primary color: dense at the top, fading into the page background.
-   The tile is 5px wide and as tall as the header (164px), repeated horizontally. */
+   The tile (5x479px) is anchored to the header bottom and repeated horizontally: its last
+   164px hold the fade, the rows above stay dense, so a header taller than 164px (wrapped
+   nav on narrow screens) just shows more dense rows instead of stretching the dots. */
 .nav-layout::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     background: var(--color-primary);
-    -webkit-mask: url("../images/halftone.svg") repeat-x left top / 5px 100%;
-    mask: url("../images/halftone.svg") repeat-x left top / 5px 100%;
-}
-
-.nav-sidebar {
-    flex: 1 1 3rem;
+    -webkit-mask: url("../images/halftone.svg") repeat-x left bottom / 5px 479px;
+    mask: url("../images/halftone.svg") repeat-x left bottom / 5px 479px;
 }
 
 #site-header {
@@ -182,9 +206,13 @@ img {
 
 .navbar {
     display: flex;
-    flex: 0 1 60rem;
+    flex: 0 1 var(--column);
+    min-width: 0;
+    flex-wrap: wrap; /* links drop below the title when they don't fit */
     justify-content: space-between;
     align-items: center;
+    column-gap: 2rem;
+    row-gap: 0.75rem;
     color: white;
     margin: 0;
     padding: 1.25rem 0;
@@ -192,8 +220,10 @@ img {
 
 .navbar ul {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 1.25rem;
+    column-gap: 1.25rem;
+    row-gap: 0.5rem;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -244,14 +274,43 @@ h2 {
     font-size: 1.5rem;
 }
 
+/* Buttons in page content: square, thick primary border, nav sans-serif.
+   Hover inverts to a solid primary fill. */
+main button {
+    font-family: var(--font-nav);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.06em;
+    color: var(--color-primary);
+    background: var(--color-surface);
+    border: 3px solid var(--color-primary);
+    border-radius: 0;
+    padding: 0.5rem 1.25rem;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+main button:hover {
+    background: var(--color-primary);
+    color: var(--color-bg);
+}
+
+main button:active {
+    transform: translateY(1px);
+}
+
+main button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
 .cards { display: flex; flex-wrap: wrap; gap: 1.25rem; }
 .card {
     background: var(--color-surface);
     flex: 1 1 12.5rem;
     padding: 1rem;
-    border: 1px solid rgb(0 0 0 / 0.06);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
+    border: 3px solid var(--color-primary); /* same as buttons */
 }
 
 /* footer */
@@ -277,4 +336,31 @@ footer {
     color: var(--color-muted);
     font-size: 0.875rem;
     margin-bottom: 1rem;
+}
+/* narrow screens */
+@media (max-width: 40rem) {
+    #site-header {
+        font-size: 2.25rem;
+    }
+
+    .navbar {
+        padding: 1rem 0;
+    }
+
+    .navbar a,
+    #theme-button {
+        font-size: 1.0625rem;
+    }
+
+    .navbar ul {
+        column-gap: 1rem;
+    }
+
+    .nav-layout {
+        padding-bottom: 3rem;
+    }
+
+    .post-body {
+        font-size: 1.0625rem;
+    }
 }
