@@ -25,14 +25,18 @@ function write(file, render) {
     console.log("Written:", file);
 }
 
+// Read and parse everything first: a broken post (bad front matter, Markdown error)
+// stops the build here, before dist/ is touched, so the last good build stays.
+const pages = loadPages(PAGES);
+const posts = loadPosts(POSTS);
+
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync(STATIC, OUT, { recursive: true });
 
-for (const p of loadPages(PAGES)) {
+for (const p of pages) {
     write(p.file, (root) => page(p, root));
 }
 
-const posts = loadPosts(POSTS);
 write("blog/index.html", (root) => blogIndexPage(posts, root));
 for (const post of posts) {
     write(`blog/${post.slug}.html`, (root) => postPage(post, root));

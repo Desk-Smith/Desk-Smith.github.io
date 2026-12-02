@@ -2,9 +2,28 @@
   "name": "desk-smith-homepage",
   "private": true,
   "scripts": {
-    "build": "node build.js"
+    "build": "node build.js",
+    "dev": "node dev.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
+  },
+  "version": "1.0.0",
+  "description": "",
+  "main": "build.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Desk-Smith/Desk-Smith.github.io.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Desk-Smith/Desk-Smith.github.io/issues"
+  },
+  "homepage": "https://github.com/Desk-Smith/Desk-Smith.github.io#readme",
+  "dependencies": {
+    "marked": "^18.4.0"
   }
 }

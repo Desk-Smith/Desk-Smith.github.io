@@ -1,12 +1,18 @@
 // Toggle dark mode
 const toggle = document.querySelector("#theme-button");
 
+// The theme is applied before the page is drawn by the inline script in <head>; here the
+// button only reflects it and saves changes. The icon swaps in CSS (:root.dark);
+// aria-pressed tells screen readers the state.
+toggle.setAttribute("aria-pressed", String(document.documentElement.classList.contains("dark")));
+
 toggle.addEventListener("click", function() {
-    document.documentElement.classList.toggle("dark");
-    if (toggle.textContent === "◐") {
-        toggle.textContent = "◑";
-    } else {
-        toggle.textContent = "◐";
+    const dark = document.documentElement.classList.toggle("dark");
+    toggle.setAttribute("aria-pressed", String(dark));
+    try {
+        localStorage.setItem("theme", dark ? "dark" : "light");
+    } catch (e) {
+        // storage blocked (private mode, disabled cookies): the theme still works on this page
     }
 });
 

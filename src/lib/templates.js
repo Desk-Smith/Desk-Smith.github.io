@@ -21,7 +21,8 @@ function layout({ title, root, nav, content }) {
     const fullTitle = title ? `${title} - Desk Smith` : "Desk Smith";
     const navItems = NAV.map((item) => {
         const current = item.id === nav ? ' aria-current="page"' : "";
-        return `<li><a href="${root}${item.href}"${current}>${item.label}</a></li>`;
+        // the span carries the halftone underline, so it is as wide as the text
+        return `<li><a href="${root}${item.href}"${current}><span class="nav-label">${item.label}</span></a></li>`;
     }).join("\n            ");
 
     return `<!DOCTYPE html>
@@ -31,8 +32,20 @@ function layout({ title, root, nav, content }) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${escapeHtml(fullTitle)}</title>
     <link rel="stylesheet" href="${root}css/style.css">
-    <!-- lets the CSS collapse the mobile menu only when the script that opens it can run -->
-    <script>document.documentElement.classList.add("js");</script>
+    <!-- Runs before the page is drawn:
+         - "js" lets the CSS collapse the mobile menu only when the script that opens it can run
+         - "dark" applies the saved theme (or the system's, if none was chosen) so pages don't flash light -->
+    <script>
+        (function () {
+            var root = document.documentElement;
+            root.classList.add("js");
+            var theme = null;
+            try { theme = localStorage.getItem("theme"); } catch (e) {}
+            if (theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+                root.classList.add("dark");
+            }
+        })();
+    </script>
 </head>
 <body>
     <header class="nav-layout">
@@ -43,7 +56,16 @@ function layout({ title, root, nav, content }) {
             <ul id="nav-links">
             ${navItems}
             </ul>
-            <button id="theme-button" type="button" aria-label="Toggle dark mode">◐</button>
+            <button id="theme-button" type="button" aria-label="Dark mode" aria-pressed="false">
+              <!-- shows the mode a click switches to: moon in light mode, sun in dark mode -->
+              <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/>
+              </svg>
+              <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>
+              </svg>
+            </button>
           </div>
           <button id="nav-toggle" type="button" aria-controls="nav-links" aria-expanded="false" aria-label="Menu">
             <span class="nav-toggle-bars"></span>
@@ -94,11 +116,14 @@ ${post.body}
 
 // The blog's post list
 function blogIndexPage(posts, root) {
+    // One card per post. Only the title is a link; CSS stretches its click area over
+    // the whole card, so screen readers hear just the title as the link name.
     const items = posts
         .map((post) => `
-    <li>
-        <time>${post.date}</time>
-        <a href="${post.slug}.html">${escapeHtml(post.title)}</a>
+    <li class="card post-card">
+        <h2 class="post-card-title"><a href="${post.slug}.html">${escapeHtml(post.title)}</a></h2>
+        <p class="meta"><time datetime="${post.date}">${post.date}</time>${post.tags.length ? " · " + post.tags.map(escapeHtml).join(" / ") : ""}</p>${post.summary ? `
+        <p class="post-card-summary">${post.summary}</p>` : ""}
     </li>`)
         .join("");
 
