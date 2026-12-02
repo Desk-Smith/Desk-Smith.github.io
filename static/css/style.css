@@ -89,6 +89,7 @@ html {
         sans-serif;
   --radius: 10px;
   --shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+  --text-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
 }
 
 :root.dark {
@@ -151,17 +152,32 @@ img {
 
 .nav-layout {
     display: flex;
+    position: relative;
+    isolation: isolate;
+    padding-bottom: 4rem; /* room for the halftone fade below the nav */
+    background: var(--color-bg);
+}
+
+/* Halftone dots in the primary color: dense at the top, fading into the page background.
+   The tile is 5px wide and as tall as the header (164px), repeated horizontally. */
+.nav-layout::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-primary);
+    -webkit-mask: url("../images/halftone.svg") repeat-x left top / 5px 100%;
+    mask: url("../images/halftone.svg") repeat-x left top / 5px 100%;
 }
 
 .nav-sidebar {
     flex: 1 1 3rem;
-    background: var(--color-primary);
 }
 
 #site-header {
     font-family: var(--font-header);
-    font-size: 2rem;
-
+    font-size: 3rem;
+    text-shadow: var(--text-shadow);
 }
 
 .navbar {
@@ -169,7 +185,6 @@ img {
     flex: 0 1 60rem;
     justify-content: space-between;
     align-items: center;
-    background: var(--color-primary);
     color: white;
     margin: 0;
     padding: 1.25rem 0;
@@ -191,9 +206,12 @@ img {
 
 .navbar a {
     font-family: var(--font-nav);
+    font-size: 1.25rem;
+    font-weight: 700;
     letter-spacing: 0.06em;
     color: white;
     text-decoration: none;
+    text-shadow: var(--text-shadow);
 }
 
 #theme-button {
@@ -205,6 +223,7 @@ img {
     color: white;
     cursor: pointer;
     font-size: 1.25rem;
+    text-shadow: var(--text-shadow);
     transition: transform 0.2s ease, background 0.2s ease;
 
 }
