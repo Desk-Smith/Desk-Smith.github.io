@@ -90,10 +90,17 @@ ${content}
     <aside class="sidebar"></aside>
     </div>
 
-    <footer${langAttr("en", lang)}>
-    <p><a href="mailto:mr.shuhaoxie@gmail.com">Contact me through mail</a></p>
-    <p><a href="https://github.com/Desk-Smith" target="_blank" rel="noopener">Follow me on GitHub</a></p>
-    <p>© <span id="current-year">2026</span> Desk Smith</p>
+    <!-- Mirrors the header: same spacers, so the row lines up with the content column -->
+    <footer class="site-footer"${langAttr("en", lang)}>
+        <div class="nav-sidebar"></div>
+        <div class="footer-row">
+            <p class="footer-copy">© <span id="current-year">2026</span> Desk Smith</p>
+            <ul class="footer-links">
+                <li><a href="mailto:mr.shuhaoxie@gmail.com"><span class="nav-label">Email</span></a></li>
+                <li><a href="https://github.com/Desk-Smith" target="_blank" rel="noopener"><span class="nav-label">GitHub</span></a></li>
+            </ul>
+        </div>
+        <div class="nav-sidebar"></div>
     </footer>
     <script src="${root}js/script.js"></script>
 </body>
