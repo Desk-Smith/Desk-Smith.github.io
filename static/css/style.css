@@ -2,6 +2,12 @@
   box-sizing: border-box;
 }
 
+/* Stop iOS Safari from enlarging text on its own in landscape. */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
 /* No reserved scrollbar gutter: the header band and backgrounds run edge to edge.
    To keep the column from shifting between pages with and without a scrollbar,
    the left spacer is sized from 100vw (which includes the scrollbar) instead of
@@ -218,6 +224,13 @@ img {
     padding: 1.25rem 0;
 }
 
+/* Links + theme button: one group on desktop, so they wrap below the title together. */
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
 .navbar ul {
     display: flex;
     flex-wrap: wrap;
@@ -266,6 +279,55 @@ img {
     transform: scale(0.97);
   }
 
+/* Hamburger: hidden on desktop, three square bars that turn into an X when open. */
+#nav-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.25));
+}
+
+.nav-toggle-bars,
+.nav-toggle-bars::before,
+.nav-toggle-bars::after {
+    display: block;
+    width: 1.5rem;
+    height: 3px;
+    background: currentColor;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.nav-toggle-bars {
+    position: relative;
+}
+
+.nav-toggle-bars::before,
+.nav-toggle-bars::after {
+    content: "";
+    position: absolute;
+    left: 0;
+}
+
+.nav-toggle-bars::before { transform: translateY(-8px); }
+.nav-toggle-bars::after  { transform: translateY(8px); }
+
+.navbar.is-open .nav-toggle-bars { background: transparent; }
+.navbar.is-open .nav-toggle-bars::before { transform: rotate(45deg); }
+.navbar.is-open .nav-toggle-bars::after  { transform: rotate(-45deg); }
+
+#nav-toggle:focus-visible,
+#theme-button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
+
 
 /* content */
 
@@ -313,6 +375,10 @@ main button:focus-visible {
     border: 3px solid var(--color-primary); /* same as buttons */
 }
 
+/* The card's padding is the spacing: drop the first/last child's own margins. */
+.card > :first-child { margin-top: 0; }
+.card > :last-child  { margin-bottom: 0; }
+
 /* footer */
 
 footer {
@@ -337,30 +403,122 @@ footer {
     font-size: 0.875rem;
     margin-bottom: 1rem;
 }
-/* narrow screens */
+/* narrow screens (phones) */
 @media (max-width: 40rem) {
-    #site-header {
-        font-size: 2.25rem;
+    /* header: one row (title, theme, hamburger); the links open below it */
+    /* Same proportions as desktop at 0.6x: the header (60px row + 38px) is exactly
+       as tall as the scaled fade (164 x 0.6 = 98px), so the title sits on the denser
+       upper part of the fade. The scaled tile (287px) still covers the open menu. */
+    .nav-layout {
+        padding-bottom: 2.375rem;
+    }
+
+    .nav-layout::before {
+        -webkit-mask-size: 3px 287.4px;
+        mask-size: 3px 287.4px;
     }
 
     .navbar {
-        padding: 1rem 0;
+        flex-wrap: wrap;
+        column-gap: 0.25rem;
+        row-gap: 0;
+        padding: 0.5rem 0;
     }
 
-    .navbar a,
+    .navbar > strong {
+        margin-right: auto;
+    }
+
+    #site-header {
+        font-size: 1.75rem;
+    }
+
+    /* the group dissolves so its children line up in the navbar row */
+    .nav-menu {
+        display: contents;
+    }
+
     #theme-button {
-        font-size: 1.0625rem;
+        order: 1;
+        width: 2.75rem;
+        height: 2.75rem;
+        font-size: 1.25rem;
     }
 
-    .navbar ul {
-        column-gap: 1rem;
+    #nav-toggle {
+        display: flex;
+        order: 2;
     }
 
-    .nav-layout {
-        padding-bottom: 3rem;
+    #nav-links {
+        order: 3;
+        flex-basis: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding-top: 0.5rem;
+    }
+
+    .js .navbar:not(.is-open) #nav-links {
+        display: none;
+    }
+
+    #nav-links li {
+        border-top: 1px solid rgb(255 255 255 / 0.35);
+    }
+
+    #nav-links a {
+        display: block;
+        width: 100%;
+        padding: 0.625rem 0;
+        font-size: 1.125rem;
+    }
+
+    #nav-links a[aria-current="page"] {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.3em;
+    }
+
+    /* content: a smaller type scale and tighter, consistent spacing */
+    .content {
+        line-height: 1.6;
+        padding-bottom: 1.5rem;
+    }
+
+    .content h1,
+    .content h2,
+    .content h3 {
+        line-height: 1.25;
+        margin: 1.75rem 0 0.75rem;
+    }
+
+    .content h1 { font-size: 1.75rem; }
+    .content h2 { font-size: 1.3125rem; }
+    .content h3 { font-size: 1.125rem; }
+
+    .content ol,
+    .content ul:not(.post-list) {
+        padding-left: 1.5rem;
+    }
+
+    /* 3px borders read heavy at this width */
+    main button,
+    .card {
+        border-width: 2px;
     }
 
     .post-body {
         font-size: 1.0625rem;
+        line-height: 1.75;
+    }
+
+    footer {
+        padding: 1.5rem var(--gutter);
+        font-size: 0.9375rem;
+    }
+
+    footer p {
+        margin: 0.375rem 0;
     }
 }

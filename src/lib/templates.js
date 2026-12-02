@@ -31,16 +31,23 @@ function layout({ title, root, nav, content }) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${escapeHtml(fullTitle)}</title>
     <link rel="stylesheet" href="${root}css/style.css">
+    <!-- lets the CSS collapse the mobile menu only when the script that opens it can run -->
+    <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
     <header class="nav-layout">
         <aside class="nav-sidebar"></aside>
         <nav class="navbar">
           <strong><a href="${root}index.html" id="site-header">Desk Smith</a></strong>
-          <ul>
+          <div class="nav-menu">
+            <ul id="nav-links">
             ${navItems}
-            <li><button id="theme-button">◐</button></li>
-          </ul>
+            </ul>
+            <button id="theme-button" type="button" aria-label="Toggle dark mode">◐</button>
+          </div>
+          <button id="nav-toggle" type="button" aria-controls="nav-links" aria-expanded="false" aria-label="Menu">
+            <span class="nav-toggle-bars"></span>
+          </button>
         </nav>
         <aside class="nav-sidebar"></aside>
     </header>
