@@ -894,6 +894,24 @@ main button:focus-visible {
     overflow: hidden;
 }
 
+/* Fun Stuff: narrower tiles with a picture across the top, edge to edge */
+.project-list {
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+}
+
+.project-card > .project-card-image {
+    display: block;
+    width: calc(100% + 3rem);
+    max-width: none;
+    margin: -1.25rem -1.5rem 1.125rem;
+    border-bottom: 3px solid var(--color-primary);
+}
+
+/* the tile is narrow: let the summary run to its end */
+.project-card .post-card-summary {
+    display: block;
+}
+
 .meta {
     color: var(--color-muted);
     font-size: 0.875rem;
@@ -1002,6 +1020,12 @@ main button:focus-visible {
 
     .post-card .post-card-title {
         font-size: 1.25rem;
+    }
+
+    .project-card > .project-card-image {
+        width: calc(100% + 2.25rem);
+        margin: -1rem -1.125rem 1rem;
+        border-bottom-width: 2px;
     }
 
     /* previous / next stack; "next" stays right-aligned so the arrows still point the way */
