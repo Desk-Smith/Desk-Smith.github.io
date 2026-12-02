@@ -1,0 +1,62 @@
+---
+nav: home
+---
+<section>
+    <h2>Welcome to My Website</h2>
+    <p>This is a <span class="code">simple</span> personal website.</p>
+</section>
+
+<h1 id="greeting">Hello</h1>
+<button onclick="sayHello()">Click me</button>
+<p id="counter">You have clicked 0 times</p>
+<script>
+    console.log("脚本开始运行");
+
+    const name = "Visitor";
+    let count = 0;
+
+    function sayHello() {
+    count = count + 1;
+
+    if (count === 1) {
+        document.getElementById("greeting").textContent = "Hello, " + name + "!";
+    } else if (count >= 5) {
+        document.getElementById("greeting").textContent = "That's enough, stop clicking!";
+    }
+
+    document.getElementById("counter").textContent = "You have clicked " + count + " times";
+    console.log("count =", count);
+    }
+</script>
+
+<section>
+    <h2>Table Example</h2>
+    <table>
+        <tr>
+            <th>Column 1</th>
+            <th>Column 2</th>
+        </tr>
+        <tr>
+            <td>Row 1, Cell 1</td>
+            <td>Row 1, Cell 2</td>
+        </tr>
+        <tr>
+            <td>Row 2, Cell 1</td>
+            <td>Row 2, Cell 2</td>
+        </tr>
+    </table>
+</section>
+
+<section>
+    <h2>List Example</h2>
+    <ol>
+        <li>Item 1</li>
+        <li>Item 2</li>
+        <li>Item 3</li>
+    </ol>
+</section>
+
+<article class="card">
+    <h2>first note</h2>
+    <p>This is the <span class="tag">content of my first note.</span></p>
+</article>

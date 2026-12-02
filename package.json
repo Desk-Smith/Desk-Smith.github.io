@@ -1,0 +1,10 @@
+{
+  "name": "desk-smith-homepage",
+  "private": true,
+  "scripts": {
+    "build": "node build.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

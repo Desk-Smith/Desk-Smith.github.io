@@ -1,0 +1,41 @@
+// Builds the whole site into dist/:
+//   static/      -> copied as-is (css, js, fonts, images)
+//   src/pages/   -> each page wrapped in the shared layout
+//   src/posts/   -> dist/blog/<slug>.html, plus dist/blog/index.html
+const fs = require("fs");
+const path = require("path");
+const { loadPosts, loadPages } = require("./src/lib/content");
+const { page, postPage, blogIndexPage } = require("./src/lib/templates");
+
+const STATIC = path.join(__dirname, "static");
+const PAGES = path.join(__dirname, "src", "pages");
+const POSTS = path.join(__dirname, "src", "posts");
+const OUT = path.join(__dirname, "dist");
+
+// Relative path from an output file back to the site root, e.g. "blog/x.html" -> "../"
+function rootFor(file) {
+    return "../".repeat(file.split("/").length - 1);
+}
+
+// Write html to dist/<file>; `file` uses forward slashes
+function write(file, render) {
+    const target = path.join(OUT, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, render(rootFor(file)));
+    console.log("Written:", file);
+}
+
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.cpSync(STATIC, OUT, { recursive: true });
+
+for (const p of loadPages(PAGES)) {
+    write(p.file, (root) => page(p, root));
+}
+
+const posts = loadPosts(POSTS);
+write("blog/index.html", (root) => blogIndexPage(posts, root));
+for (const post of posts) {
+    write(`blog/${post.slug}.html`, (root) => postPage(post, root));
+}
+
+console.log(`Build completed: ${posts.length} posts.`);
