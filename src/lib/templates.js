@@ -39,6 +39,12 @@ function layout({ title, root, nav, content, lang = "en" }) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${escapeHtml(fullTitle)}</title>
+    <!-- the SVG switches to the dark-mode blue on a dark browser theme; the 32px PNG is for
+         browsers without SVG icons (listed first, with sizes, so the others pick the SVG),
+         the 180px one for iOS home-screen bookmarks -->
+    <link rel="icon" href="${root}favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="${root}apple-touch-icon.png">
     <link rel="stylesheet" href="${root}css/style.css">
     <!-- Runs before the page is drawn:
          - "js" lets the CSS collapse the mobile menu only when the script that opens it can run
