@@ -907,17 +907,6 @@ main button:focus-visible {
     border-bottom: 3px solid var(--color-primary);
 }
 
-/* A picture given as a mask (mask-image + aspect-ratio on the inner element): its dots
-   are painted in the primary color, like the header, so they switch with the theme.
-   The mask sits inside .project-card-image so it doesn't cut away that border. */
-.project-card-mask {
-    background-color: var(--color-primary);
-    -webkit-mask-size: 100% 100%;
-    mask-size: 100% 100%;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-}
-
 /* the tile is narrow: let the summary run to its end */
 .project-card .post-card-summary {
     display: block;
