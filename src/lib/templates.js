@@ -13,7 +13,6 @@ const NAV = [
     { id: "home", label: "Homepage", href: "index.html" },
     { id: "blog", label: "Blog", href: "blog/index.html" },
     { id: "fun", label: "Fun Stuff", href: "fun/index.html" },
-    { id: "about", label: "About Me", href: "about.html" },
 ];
 
 // lang="xx" attribute, only where it differs from the language around it
