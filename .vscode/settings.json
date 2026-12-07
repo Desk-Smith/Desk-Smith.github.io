@@ -1,0 +1,7 @@
+{
+    // Markdown has no autocomplete popup by default; this lets "post" + Tab expand the
+    // snippet in .vscode/post.code-snippets anyway
+    "[markdown]": {
+        "editor.tabCompletion": "on"
+    }
+}

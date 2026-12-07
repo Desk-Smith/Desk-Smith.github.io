@@ -1,0 +1,18 @@
+{
+    // In an empty .md file: type "post", press Tab. Then Tab again moves to the next field.
+    "Blog post front matter": {
+        "scope": "markdown",
+        "prefix": "post",
+        "description": "Front matter for a new post in src/posts",
+        "body": [
+            "---",
+            "title: ${1:${TM_FILENAME_BASE}}",
+            "date: ${CURRENT_YEAR}-${CURRENT_MONTH}-${CURRENT_DATE}",
+            "tags: $2",
+            "lang: ${3|en,zh-CN|}",
+            "summary: $4",
+            "---",
+            "$0"
+        ]
+    }
+}
